@@ -1001,10 +1001,23 @@ button {
   padding-bottom: 0;
 }
 
+.cert-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .cert-name {
   font-size: 14.5px;
   font-weight: 500;
   color: var(--ink);
+}
+
+.cert-meta {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  word-break: break-all;
 }
 
 .cert-issuer {
@@ -1548,6 +1561,10 @@ button {
 
   .cert-name {
     font-size: 8.4pt;
+  }
+
+  .cert-meta {
+    font-size: 7.1pt;
   }
 
   .cert-issuer {
