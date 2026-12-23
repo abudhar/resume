@@ -25,4 +25,4 @@ In GitHub repository **Settings → Pages**:
 
 - Update profile details, dates, impact metrics, and projects directly in [`index.html`](index.html).
 - Adjust palette tokens, typography, and print layout in [`styles.css`](styles.css).
-- Click **Save PDF** on the live site to regenerate a lightweight, ATS-ready PDF copy (optionally replace the legacy `resume.pdf` archive).
+- Click **Download Resume (PDF)** to grab the pre-built single-page ATS-ready `resume.pdf`, or click **print this page** to regenerate it after editing.

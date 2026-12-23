@@ -43,16 +43,14 @@
     });
   }
 
-  // 4. Print / Save as PDF triggers
-  ["print-resume-header", "print-resume-hero"].forEach(function (id) {
-    var btn = document.getElementById(id);
-    if (btn) {
-      btn.addEventListener("click", function () {
-        closeMenu();
-        window.print();
-      });
-    }
-  });
+  // 4. Print page trigger (Snapshot note)
+  var printBtn = document.getElementById("print-page-btn");
+  if (printBtn) {
+    printBtn.addEventListener("click", function () {
+      closeMenu();
+      window.print();
+    });
+  }
 
   // 5. Project category filters
   var filterBtns = document.querySelectorAll(".filter-btn");
