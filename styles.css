@@ -965,6 +965,55 @@ button {
   color: var(--ink-muted);
 }
 
+.lang-heading-spaced {
+  margin-top: 28px;
+}
+
+.creds-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
+  gap: 48px;
+}
+
+.cert-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+
+.cert-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.cert-item:first-child {
+  padding-top: 0;
+}
+
+.cert-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.cert-name {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.cert-issuer {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
 /* Footer / Contact */
 .site-footer {
   background: var(--bg-footer);
@@ -1129,9 +1178,15 @@ button {
     gap: 20px;
   }
 
-  .edu-layout {
+  .edu-layout,
+  .creds-layout {
     grid-template-columns: 1fr;
     gap: 32px;
+  }
+
+  .cert-item {
+    flex-direction: column;
+    gap: 2px;
   }
 
   .footer-top {
@@ -1479,9 +1534,28 @@ button {
     border: 0.5pt solid #d4d7dc;
   }
 
-  .edu-layout {
-    grid-template-columns: 1.5fr 0.8fr;
+  .edu-layout,
+  .creds-layout {
+    grid-template-columns: 1.3fr 0.9fr;
     gap: 20pt;
+  }
+
+  .cert-item {
+    padding: 4pt 0;
+    border-bottom: 0.5pt solid #e5e7eb;
+    flex-direction: row;
+  }
+
+  .cert-name {
+    font-size: 8.4pt;
+  }
+
+  .cert-issuer {
+    font-size: 7.4pt;
+  }
+
+  .lang-heading-spaced {
+    margin-top: 8pt;
   }
 
   .edu-list {
