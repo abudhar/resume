@@ -8,9 +8,11 @@ Responsive, zero-dependency personal resume and portfolio website hosted on GitH
 
 - **Modern HTML5 / CSS3 / Vanilla JS** — no build step required.
 - **Light & dark themes** with `prefers-color-scheme` detection and `localStorage` persistence.
-- **Filterable project showcase** highlighting Java, Spring Boot, React, TypeScript, and web tooling projects.
-- **Print / Save as PDF** button backed by an ATS-friendly `@media print` stylesheet (A4 / clean black-on-white typography with selectable text).
-- **SEO & social metadata** including Open Graph tags and an inline SVG favicon.
+- **Filterable project showcase** with live demos for shipped apps and tools.
+- **Reference Architecture section** illustrating an anonymized BFSI legacy-to-microservices & BPM blueprint.
+- **Tiered Technical Stack** separating daily core depth from broader production exposure.
+- **2-page ATS-friendly [`resume.pdf`](resume.pdf)** directly downloadable, plus `@media print` styling to regenerate cleanly after edits.
+- **SEO & social metadata** including canonical link, Open Graph / Twitter `og-image.png` preview card, and inline SVG favicon.
 
 ## GitHub Pages Setup
 
@@ -19,10 +21,8 @@ In GitHub repository **Settings → Pages**:
 - **Branch:** `main`
 - **Folder:** `/ (root)`
 
-> **Note:** Previously, Pages was set to `/docs`, which caused build errors because no `/docs` folder exists. Switching the folder to `/ (root)` ensures updates on `main` publish automatically.
-
 ## Customization
 
-- Update profile details, dates, impact metrics, and projects directly in [`index.html`](index.html).
-- Adjust palette tokens, typography, and print layout in [`styles.css`](styles.css).
-- Click **Download Resume (PDF)** to grab the pre-built single-page ATS-ready `resume.pdf`, or click **print this page** to regenerate it after editing.
+- Update profile details, dates, certifications, and projects directly in [`index.html`](index.html).
+- Adjust palette tokens, typography, architecture diagram styles, and print layout in [`styles.css`](styles.css).
+- Click **Download Resume (PDF)** for the pre-built 2-page ATS-ready `resume.pdf`, or click **print this page** to regenerate it after editing.

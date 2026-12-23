@@ -1283,6 +1283,158 @@ button {
   }
 }
 
+/* Architecture Spotlight */
+.arch-panel {
+  padding: 28px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.arch-track {
+  display: grid;
+  gap: 14px;
+}
+
+.arch-track-label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.arch-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.arch-flow .arch-node {
+  flex: 1 1 130px;
+}
+
+.arch-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.arch-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.arch-node {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px 16px;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+}
+
+.arch-node-accent {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.arch-node strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.arch-node span {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+.arch-divider {
+  height: 1px;
+  background: var(--line);
+  margin: 22px 0;
+}
+
+.arch-caption {
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+  color: var(--ink-muted);
+}
+
+/* Tiered Skills */
+.skills-tiers {
+  display: grid;
+  gap: 28px;
+}
+
+.skill-tier {
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.skill-tier:first-child {
+  padding-top: 4px;
+  border-top: 0;
+}
+
+.tier-heading {
+  margin: 0 0 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.skill-list-core li {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (max-width: 960px) {
+  .arch-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .arch-panel {
+    padding: 20px;
+  }
+
+  .arch-flow {
+    flex-direction: column;
+  }
+
+  .arch-arrow {
+    transform: rotate(90deg);
+    height: 18px;
+  }
+
+  .arch-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* =========================================================
    Print / ATS-Friendly Resume Stylesheet (A4 / US Letter)
    ========================================================= */
@@ -1545,6 +1697,95 @@ button {
     padding: 1pt 5pt;
     font-size: 7.8pt;
     border: 0.5pt solid #d4d7dc;
+  }
+
+  .arch-panel {
+    padding: 10pt 12pt;
+    border: 0.6pt solid #d4d7dc;
+    border-radius: 4pt;
+    box-shadow: none !important;
+  }
+
+  .arch-track {
+    gap: 5pt;
+  }
+
+  .arch-track-label {
+    font-size: 7.2pt;
+  }
+
+  .arch-flow {
+    flex-wrap: nowrap;
+    gap: 4pt;
+  }
+
+  .arch-flow .arch-node {
+    flex: 1 1 0;
+  }
+
+  .arch-arrow {
+    font-size: 10pt;
+  }
+
+  .arch-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5pt;
+  }
+
+  .arch-node {
+    padding: 5pt 6pt;
+    border: 0.5pt solid #c8cdd3;
+    border-radius: 3pt;
+    background: #fafafa !important;
+  }
+
+  .arch-node-accent {
+    background: #eaf3f3 !important;
+    border-color: #0f4c4c !important;
+  }
+
+  .arch-node strong {
+    font-size: 7.8pt;
+  }
+
+  .arch-node span {
+    font-size: 6.6pt;
+    line-height: 1.28;
+  }
+
+  .arch-divider {
+    margin: 7pt 0;
+  }
+
+  .arch-caption {
+    margin: 7pt 0 0;
+    padding-top: 5pt;
+    font-size: 7.3pt;
+  }
+
+  .skills-tiers {
+    gap: 8pt;
+  }
+
+  .skill-tier {
+    padding-top: 6pt;
+    border-top: 0.5pt solid #e5e7eb;
+  }
+
+  .skill-tier:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .tier-heading {
+    font-size: 7.5pt;
+    margin: 0 0 4pt;
+  }
+
+  .skill-list-core li {
+    background: #eaf3f3 !important;
+    border-color: #7ca8a8 !important;
+    font-weight: 600;
   }
 
   .edu-layout,
