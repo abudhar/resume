@@ -1538,9 +1538,9 @@ button {
   }
 
   .section {
-    padding: 8pt 0;
+    padding: 6.5pt 0;
     border-bottom: 0.75pt solid #d4d7dc;
-    break-inside: avoid;
+    break-inside: auto;
   }
 
   .section:last-of-type {
