@@ -12,6 +12,7 @@
   if (themeBtn) {
     themeBtn.addEventListener("click", function () {
       var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      var nextTheme = isDark ? "light" : "dark";
       if (isDark) {
         document.documentElement.removeAttribute("data-theme");
         try { localStorage.setItem("theme", "light"); } catch (e) {}
@@ -19,6 +20,7 @@
         document.documentElement.setAttribute("data-theme", "dark");
         try { localStorage.setItem("theme", "dark"); } catch (e) {}
       }
+      window.dispatchEvent(new CustomEvent("themechange", { detail: { theme: nextTheme } }));
     });
   }
 
