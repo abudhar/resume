@@ -466,119 +466,156 @@ function initHeroScene() {
 
 /* =========================================================================
    2. Interactive 3D Architecture Explorer
-   Drag to orbit, switch between Runtime Topology & AI Modernization Flow,
-   and hover/click any node to inspect architectural details.
+   Bespoke sculpted 3D silhouettes per service, color-coded by layer,
+   symmetrically aligned tiers, responsive non-overlapping pins, and
+   live internal micro-animations.
    ========================================================================= */
+function getLayerColors(dark) {
+  if (dark) {
+    return {
+      edge:     { hex: 0x5fb4d4, css: "#5fb4d4", soft: 0x1e4050 },
+      core:     { hex: 0x52b6b6, css: "#52b6b6", soft: 0x194244 },
+      workflow: { hex: 0xe5b064, css: "#e5b064", soft: 0x4b381e },
+      data:     { hex: 0x89a6d1, css: "#89a6d1", soft: 0x263449 },
+      legacy:   { hex: 0x9aa3ad, css: "#9aa3ad", soft: 0x2b3036 },
+      neutral:  { hex: 0xd9dee3, css: "#d9dee3", soft: 0x2c343d },
+      slabBase: 0x1c2229,
+      slabEdge: 0x41505e
+    };
+  }
+  return {
+    edge:     { hex: 0x3b82a0, css: "#3b82a0", soft: 0xd8eaf2 },
+    core:     { hex: 0x0e5a5a, css: "#0e5a5a", soft: 0xcfe4e4 },
+    workflow: { hex: 0xb57526, css: "#b57526", soft: 0xf4e6d2 },
+    data:     { hex: 0x5a6d91, css: "#5a6d91", soft: 0xdce2ee },
+    legacy:   { hex: 0x5f6873, css: "#5f6873", soft: 0xe2e5e9 },
+    neutral:  { hex: 0x33404a, css: "#33404a", soft: 0xf3f4f0 },
+    slabBase: 0xe6e7e0,
+    slabEdge: 0x738789
+  };
+}
+
 const ARCH_NODES_RUNTIME = [
   {
     id: "gateway",
     label: "API Gateway",
+    shortLabel: "Gateway",
+    layer: "edge",
     tier: "Edge Layer",
     title: "API Gateway & Edge Routing",
     desc: "Centralized ingress with TLS termination, rate limiting, correlation ID propagation, and request routing.",
-    pos: [-1.4, 2.08, 0],
-    size: [1.7, 0.36, 0.92],
-    accent: false
+    pos: [-1.65, 2.52, 0],
+    pinY: 0.72
   },
   {
     id: "auth",
     label: "OAuth 2 / XSUAA",
+    shortLabel: "Auth",
+    layer: "edge",
     tier: "Edge Layer",
     title: "OAuth 2.0 / JWT & SAP XSUAA",
     desc: "Stateless RBAC security with Keycloak, HS256/RS256 JWT validation, and SAP BTP role-based scopes.",
-    pos: [1.4, 2.08, 0],
-    size: [1.7, 0.36, 0.92],
-    accent: false
-  },
-  {
-    id: "core-services",
-    label: "Spring Boot 3",
-    tier: "Core Layer",
-    title: "Spring Boot 3 + Dapr Mesh",
-    desc: "Stateless Java 21 microservices with Dapr sidecars for gRPC, idempotency, retries, and Resilience4j circuit breakers.",
-    pos: [0, 0.72, 0],
-    size: [1.8, 0.44, 1.02],
-    accent: true
+    pos: [1.65, 2.52, 0],
+    pinY: 0.72
   },
   {
     id: "dapr",
     label: "Dapr Sidecars",
+    shortLabel: "Dapr",
+    layer: "core",
     tier: "Core Layer",
     title: "14+ Reusable Dapr Building Blocks",
     desc: "Standardized pub/sub, state store, notifications, secrets, observability tracing, and REST/gRPC config.",
-    pos: [-2.45, 0.72, 0.12],
-    size: [1.42, 0.38, 0.88],
-    accent: true
+    pos: [-2.85, 0.85, 0],
+    pinY: 0.74
+  },
+  {
+    id: "core-services",
+    label: "Spring Boot 3",
+    shortLabel: "Spring",
+    layer: "core",
+    tier: "Core Layer",
+    title: "Spring Boot 3 + Dapr Mesh",
+    desc: "Stateless Java 21 microservices with Dapr sidecars for gRPC, idempotency, retries, and Resilience4j circuit breakers.",
+    pos: [0, 0.85, 0],
+    pinY: 0.86
   },
   {
     id: "sap-btp",
     label: "SAP BTP / Unifier",
+    shortLabel: "SAP / Unifier",
+    layer: "core",
     tier: "Core Layer",
     title: "SAP BTP OData v4 & Oracle Unifier",
     desc: "Cloud Foundry MTA extensions via Destination Service plus idempotent Primavera Unifier BP connectors.",
-    pos: [2.45, 0.72, 0.12],
-    size: [1.5, 0.38, 0.88],
-    accent: false
+    pos: [2.85, 0.85, 0],
+    pinY: 0.76
   },
   {
     id: "camunda",
     label: "Camunda BPMN",
+    shortLabel: "Camunda",
+    layer: "workflow",
     tier: "Workflow Layer",
     title: "Camunda / BPMN 2.0 Orchestration",
     desc: "Executes lending and policy state machines with service tasks, retries, SLAs, and human-in-the-loop reviews.",
-    pos: [-1.85, -0.62, 0.1],
-    size: [1.6, 0.38, 0.92],
-    accent: true
+    pos: [-2.85, -0.85, 0],
+    pinY: 0.64
   },
   {
     id: "outbox",
     label: "Outbox Relay",
+    shortLabel: "Outbox",
+    layer: "workflow",
     tier: "Workflow Layer",
     title: "Transactional Outbox & Idempotency",
     desc: "Guarantees at-least-once event publishing with SHA-256 request deduplication and exponential backoff.",
-    pos: [0, -0.62, 0.1],
-    size: [1.45, 0.38, 0.92],
-    accent: false
+    pos: [0, -0.85, 0],
+    pinY: 0.66
   },
   {
     id: "kafka",
     label: "Kafka / DLQ",
+    shortLabel: "Kafka",
+    layer: "workflow",
     tier: "Workflow Layer",
     title: "Apache Kafka & Dead-Letter Queues",
     desc: "Partitioned domain event streaming by aggregate ID with safe replay and dead-letter monitoring.",
-    pos: [1.85, -0.62, 0.1],
-    size: [1.5, 0.38, 0.92],
-    accent: false
+    pos: [2.85, -0.85, 0],
+    pinY: 0.74
   },
   {
     id: "postgres",
     label: "PostgreSQL",
+    shortLabel: "Postgres",
+    layer: "data",
     tier: "Data Layer",
     title: "PostgreSQL & Bulk Upserts",
     desc: "ACID relational core with Flyway migrations, optimistic locking (@Version), and high-throughput batch upserts.",
-    pos: [-1.95, -1.96, 0.05],
-    size: [1.55, 0.4, 0.92],
-    accent: false
+    pos: [-2.85, -2.52, 0],
+    pinY: 0.72
   },
   {
     id: "redis",
     label: "Redis Cache",
+    shortLabel: "Redis",
+    layer: "data",
     tier: "Data Layer",
     title: "Redis Distributed Cache",
     desc: "Low-latency reference data caching, rate-limit counters, and temporary workflow locks.",
-    pos: [0, -1.96, 0.05],
-    size: [1.35, 0.4, 0.92],
-    accent: false
+    pos: [0, -2.52, 0],
+    pinY: 0.7
   },
   {
     id: "external",
     label: "KYC / DMS / SMS",
+    shortLabel: "Ext. APIs",
+    layer: "data",
     tier: "Data Layer",
     title: "BFSI External API Integrations",
     desc: "Resilient integrations for Aadhaar/PAN KYC, credit bureaus, vehicle checks, Newgen DMS/OCR, and Twilio/SMTP.",
-    pos: [1.95, -1.96, 0.05],
-    size: [1.6, 0.4, 0.92],
-    accent: false
+    pos: [2.85, -2.52, 0],
+    pinY: 0.74
   }
 ];
 
@@ -591,7 +628,6 @@ const ARCH_EDGES_RUNTIME = [
   ["core-services", "camunda"],
   ["core-services", "outbox"],
   ["outbox", "kafka"],
-  ["camunda", "sap-btp"],
   ["camunda", "postgres"],
   ["outbox", "postgres"],
   ["core-services", "redis"],
@@ -603,52 +639,57 @@ const ARCH_NODES_PIPELINE = [
   {
     id: "legacy",
     label: "Legacy Core",
+    shortLabel: "Legacy",
+    layer: "legacy",
     tier: "Stage 01",
     title: "Oracle ADF & Struts 2 Monoliths",
     desc: "Ingests task flows, XML configs, PL/SQL hooks, and Java classes with XXE-hardened static parsing.",
-    pos: [-3.9, 0.0, 0.25],
-    size: [1.38, 1.35, 1.05],
-    accent: false
+    pos: [-4.4, 0, 0],
+    pinY: 0.96
   },
   {
     id: "guardrails",
     label: "Guardrails",
+    shortLabel: "Guard",
+    layer: "edge",
     tier: "Stage 02",
     title: "Security & Compliance Guardrails",
     desc: "Detects SQLi/JDBC leaks, blocks prompt injection, redacts PAN/Aadhaar/secrets, and scores readiness.",
-    pos: [-1.95, 0.22, -0.05],
-    size: [1.32, 1.25, 1.05],
-    accent: false
+    pos: [-2.2, 0, 0],
+    pinY: 1.34
   },
   {
     id: "agents",
     label: "AI Agent Pods",
+    shortLabel: "AI Pods",
+    layer: "core",
     tier: "Stage 03",
     title: "AI Agent Pods & MCP Server",
     desc: "4-pod spec-driven pipeline powered by Claude skills and MCP JSON-RPC 2.0 tools driving automated analysis.",
-    pos: [0, 0.45, -0.25],
-    size: [1.46, 1.48, 1.15],
-    accent: true
+    pos: [0, 0, 0],
+    pinY: 1.06
   },
   {
     id: "specs",
     label: "BRD · DDD · BPMN",
+    shortLabel: "Specs",
+    layer: "workflow",
     tier: "Stage 04",
     title: "Specs, Domain Models & BPMN 2.0",
     desc: "Generates human-reviewable BRD rules, DDD bounded contexts, TSD contracts, and Camunda BPMN XML.",
-    pos: [1.95, 0.22, -0.05],
-    size: [1.38, 1.28, 1.05],
-    accent: true
+    pos: [2.2, 0, 0],
+    pinY: 1.3
   },
   {
     id: "target",
-    label: "Spring Boot + React",
+    label: "Spring + React",
+    shortLabel: "Target",
+    layer: "core",
     tier: "Stage 05",
     title: "Target Cloud-Native Services",
     desc: "Outputs clean Spring Boot 3 microservices, React UI modules, Flyway schemas, and BTP/Docker configs.",
-    pos: [3.9, 0.0, 0.25],
-    size: [1.42, 1.38, 1.05],
-    accent: false
+    pos: [4.4, 0, 0],
+    pinY: 0.98
   }
 ];
 
@@ -659,11 +700,370 @@ const ARCH_EDGES_PIPELINE = [
   ["specs", "target"]
 ];
 
+/* ---- Unique Sculpted 3D Service Builders ---- */
+function makePart(geo, color, opts = {}) {
+  const mat = new THREE.MeshStandardMaterial({
+    color,
+    metalness: opts.metalness !== undefined ? opts.metalness : 0.25,
+    roughness: opts.roughness !== undefined ? opts.roughness : 0.32,
+    emissive: opts.emissive !== undefined ? opts.emissive : 0x000000,
+    emissiveIntensity: opts.emissiveIntensity !== undefined ? opts.emissiveIntensity : 0,
+    transparent: Boolean(opts.transparent),
+    opacity: opts.opacity !== undefined ? opts.opacity : 1,
+    flatShading: Boolean(opts.flatShading)
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.userData.role = opts.role || "body"; // "accent" | "body" | "glow"
+  if (opts.edges) {
+    const eMat = new THREE.LineBasicMaterial({
+      color: opts.edgeColor !== undefined ? opts.edgeColor : color,
+      transparent: true,
+      opacity: opts.edgeOpacity !== undefined ? opts.edgeOpacity : 0.45
+    });
+    const line = new THREE.LineSegments(new THREE.EdgesGeometry(geo), eMat);
+    line.userData.isEdge = true;
+    mesh.add(line);
+  }
+  return mesh;
+}
+
+function buildServiceSculpture(id, lc) {
+  const g = new THREE.Group();
+  const anims = []; // internal micro-animations per node
+
+  const makePedestal = (radius = 0.62, y = -0.24, col = lc.soft) => {
+    const base = makePart(
+      new THREE.CylinderGeometry(radius, radius * 1.06, 0.08, 24),
+      col,
+      { role: "body", roughness: 0.55, metalness: 0.12 }
+    );
+    base.position.y = y;
+    g.add(base);
+  };
+
+  if (id === "gateway") {
+    // Beveled arch / ingress portal with glowing center node
+    makePedestal(0.62, -0.26, lc.soft);
+    const leftPillar = makePart(new RoundedBoxGeometry(0.18, 0.66, 0.24, 2, 0.03), lc.hex, { role: "accent", edges: true });
+    leftPillar.position.set(-0.34, 0.1, 0);
+    const rightPillar = makePart(new RoundedBoxGeometry(0.18, 0.66, 0.24, 2, 0.03), lc.hex, { role: "accent", edges: true });
+    rightPillar.position.set(0.34, 0.1, 0);
+    const beam = makePart(new RoundedBoxGeometry(0.98, 0.16, 0.28, 2, 0.03), lc.soft, { role: "body", edges: true, edgeColor: lc.hex });
+    beam.position.set(0, 0.46, 0);
+    const orb = makePart(new THREE.OctahedronGeometry(0.13, 0), lc.hex, { role: "glow", emissive: lc.hex, emissiveIntensity: 0.65, flatShading: true });
+    orb.position.set(0, 0.12, 0);
+    g.add(leftPillar, rightPillar, beam, orb);
+    anims.push((t) => { orb.rotation.y = t * 1.4; orb.position.y = 0.12 + Math.sin(t * 2.4) * 0.03; });
+  } else if (id === "auth") {
+    // Security padlock vault with metallic shackle arch
+    makePedestal(0.62, -0.26, lc.soft);
+    const lockBody = makePart(new RoundedBoxGeometry(0.68, 0.5, 0.34, 3, 0.06), lc.hex, { role: "accent", edges: true });
+    lockBody.position.set(0, 0.06, 0);
+    const shackle = makePart(new THREE.TorusGeometry(0.2, 0.055, 12, 24, Math.PI), lc.soft, { role: "body", metalness: 0.65, roughness: 0.2 });
+    shackle.position.set(0, 0.31, 0);
+    const keyhole = makePart(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 12), 0xffffff, { role: "glow", emissive: lc.hex, emissiveIntensity: 0.85 });
+    keyhole.rotation.x = Math.PI / 2;
+    keyhole.position.set(0, 0.08, 0.17);
+    g.add(lockBody, shackle, keyhole);
+    anims.push((t) => { keyhole.scale.setScalar(1 + Math.sin(t * 2.2) * 0.12); });
+  } else if (id === "dapr") {
+    // Twin coupled modules (main app + compact sidecar joined by bridge bars)
+    makePedestal(0.66, -0.26, lc.soft);
+    const mainApp = makePart(new RoundedBoxGeometry(0.5, 0.62, 0.44, 2, 0.05), lc.soft, { role: "body", edges: true, edgeColor: lc.hex });
+    mainApp.position.set(-0.24, 0.09, 0);
+    const sidecar = makePart(new RoundedBoxGeometry(0.32, 0.46, 0.36, 2, 0.04), lc.hex, { role: "accent", edges: true });
+    sidecar.position.set(0.3, 0.01, 0);
+    const pipe1 = makePart(new THREE.CylinderGeometry(0.032, 0.032, 0.24, 10), lc.hex, { role: "glow", emissive: lc.hex, emissiveIntensity: 0.45 });
+    pipe1.rotation.z = Math.PI / 2;
+    pipe1.position.set(0.07, 0.14, 0);
+    const pipe2 = pipe1.clone();
+    pipe2.position.set(0.07, -0.05, 0);
+    g.add(mainApp, sidecar, pipe1, pipe2);
+    anims.push((t) => { sidecar.position.y = 0.01 + Math.sin(t * 1.9) * 0.02; });
+  } else if (id === "core-services") {
+    // Layered hexagonal Spring Boot core tower with rotating orbit ring
+    makePedestal(0.72, -0.26, lc.soft);
+    const hexBase = makePart(new THREE.CylinderGeometry(0.52, 0.56, 0.24, 6), lc.soft, { role: "body", edges: true, edgeColor: lc.hex });
+    hexBase.position.y = -0.1;
+    const hexCore = makePart(new THREE.CylinderGeometry(0.38, 0.42, 0.46, 6), lc.hex, { role: "accent", edges: true });
+    hexCore.position.y = 0.25;
+    const crown = makePart(new THREE.OctahedronGeometry(0.16, 0), 0xffffff, { role: "glow", emissive: lc.hex, emissiveIntensity: 0.85, flatShading: true });
+    crown.position.y = 0.62;
+    const ring = makePart(new THREE.TorusGeometry(0.62, 0.022, 10, 40), lc.hex, { role: "glow", emissive: lc.hex, emissiveIntensity: 0.5 });
+    ring.rotation.x = Math.PI / 2 - 0.28;
+    ring.position.y = 0.28;
+    g.add(hexBase, hexCore, crown, ring);
+    anims.push((t) => {
+      ring.rotation.z = t * 0.7;
+      crown.rotation.y = t * 1.3;
+      crown.position.y = 0.62 + Math.sin(t * 2.1) * 0.035;
+    });
+  } else if (id === "sap-btp") {
+    // Stepped enterprise cloud/integration hub with elevated node satellite
+    makePedestal(0.66, -0.26, lc.soft);
+    const tier1 = makePart(new RoundedBoxGeometry(0.92, 0.16, 0.56, 2, 0.04), lc.soft, { role: "body", edges: true, edgeColor: lc.hex });
+    tier1.position.set(0, -0.12, 0);
+    const tier2 = makePart(new RoundedBoxGeometry(0.66, 0.18, 0.44, 2, 0.04), lc.hex, { role: "accent", edges: true });
+    tier2.position.set(-0.08, 0.06, 0);
+    const tier3 = makePart(new RoundedBoxGeometry(0.4, 0.2, 0.34, 2, 0.04), lc.soft, { role: "body", edges: true, edgeColor: lc.hex });
+    tier3.position.set(0.14, 0.26, 0);
+    const sat = makePart(new THREE.SphereGeometry(0.1, 14, 14), lc.hex, { role: "glow", emissive: lc.hex, emissiveIntensity: 0.6 });
+    sat.position.set(-0.26, 0.4, 0.05);
+    const rod = makePart(new THREE.CylinderGeometry(0.018, 0.018, 0.28, 8), lc.hex, { role: "accent" });
+    rod.position.set(-0.26, 0.24, 0.05);
+    g.add(tier1, tier2, tier3, rod, sat);
+    anims.push((t) => { sat.scale.setScalar(1 + Math.sin(t * 2.6) * 0.1); });
+  } else if (id === "camunda") {
+    // Miniature 3D BPMN workflow: Start Ring -> Diamond Gateway -> Task Box -> End Ring
+    makePedestal(0.66, -0.26, lc.soft);
+    const track = makePart(new THREE.BoxGeometry(1.02, 0.035, 0.06), lc.hex, { role: "accent" });
+    track.position.y = 0.08;
+    const startRing = makePart(new THREE.TorusGeometry(0.11, 0.028, 10, 20), lc.hex, { role: "glow", emissive: lc.hex, emissiveIntensity: 0.5 });
+    startRing.position.set(-0.42, 0.08, 0);
+    const diamond = makePart(new RoundedBoxGeometry(0.22, 0.22, 0.14, 2, 0.02), lc.hex, { role: "accent", edges: true });
+    diamond.rotation.z = Math.PI / 4;
+    diamond.position.set(-0.1, 0.08, 0);
+    const task = makePart(new RoundedBoxGeometry(0.26, 0.22, 0.18, 2, 0.03), lc.soft, { role: "body", edges: true, edgeColor: lc.hex });
+    task.position.set(0.22, 0.08, 0);
+    const endRing = makePart(new THREE.TorusGeometry(0.11, 0.042, 10, 20), lc.hex, { role: "accent" });
+    endRing.position.set(0.47, 0.08, 0);
+    g.add(track, startRing, diamond, task, endRing);
+    anims.push((t) => { diamond.position.y = 0.08 + Math.sin(t * 2.0) * 0.025; });
+  } else if (id === "outbox") {
+    // Open tray with 3 staggered message envelope plates rising upward
+    makePedestal(0.62, -0.26, lc.soft);
+    const tray = makePart(new RoundedBoxGeometry(0.76, 0.14, 0.56, 2, 0.03), lc.soft, { role: "body", edges: true, edgeColor: lc.hex });
+    tray.position.y = -0.14;
+    const env1 = makePart(new RoundedBoxGeometry(0.56, 0.08, 0.36, 2, 0.02), lc.hex, { role: "accent" });
+    env1.position.set(0, 0.02, 0);
+    const env2 = makePart(new RoundedBoxGeometry(0.56, 0.08, 0.36, 2, 0.02), lc.soft, { role: "body", edges: true, edgeColor: lc.hex });
+    env2.position.set(0, 0.16, 0);
+    const env3 = makePart(new RoundedBoxGeometry(0.56, 0.08, 0.36, 2, 0.02), lc.hex, { role: "glow", emissive: lc.hex, emissiveIntensity: 0.4 });
+    env3.position.set(0, 0.32, 0);
+    g.add(tray, env1, env2, env3);
+    anims.push((t) => {
+      env2.position.y = 0.16 + Math.sin(t * 2.1) * 0.022;
+      env3.position.y = 0.32 + Math.sin(t * 2.1 + 0.9) * 0.032;
+    });
+  } else if (id === "kafka") {
+    // Iconic Kafka event hub: central vertical cylinder + 3 connected satellite nodes
+    makePedestal(0.62, -0.26, lc.soft);
+    const hub = makePart(new THREE.CylinderGeometry(0.11, 0.11, 0.62, 16), lc.hex, { role: "accent", edges: true });
+    hub.position.set(-0.08, 0.12, 0);
+    const topCap = makePart(new THREE.SphereGeometry(0.13, 14, 14), lc.hex, { role: "glow", emissive: lc.hex, emissiveIntensity: 0.55 });
+    topCap.position.set(-0.08, 0.44, 0);
+    const branches = [
+      { pos: [0.34, 0.34, 0.06], r: 0.1 },
+      { pos: [0.38, 0.06, -0.1], r: 0.1 },
+      { pos: [-0.42, 0.2, 0.14], r: 0.085 }
+    ];
+    const sats = [];
+    branches.forEach((b) => {
+      const start = new THREE.Vector3(-0.08, 0.18, 0);
+      const end = new THREE.Vector3(...b.pos);
+      const dir = end.clone().sub(start);
+      const rod = makePart(new THREE.CylinderGeometry(0.02, 0.02, dir.length(), 8), lc.soft, { role: "body" });
+      rod.position.copy(start.clone().add(end).multiplyScalar(0.5));
+      rod.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+      const node = makePart(new THREE.SphereGeometry(b.r, 14, 14), lc.soft, { role: "body", edges: false });
+      node.position.copy(end);
+      g.add(rod, node);
+      sats.push(node);
+    });
+    g.add(hub, topCap);
+    anims.push((t) => {
+      sats.forEach((s, i) => s.scale.setScalar(1 + Math.sin(t * 2.5 + i * 1.4) * 0.1));
+    });
+  } else if (id === "postgres") {
+    // Classic 3-tier relational database cylinder stack
+    makePedestal(0.6, -0.26, lc.soft);
+    const discs = [];
+    for (let i = 0; i < 3; i += 1) {
+      const cyl = makePart(new THREE.CylinderGeometry(0.42, 0.42, 0.16, 28), i === 2 ? lc.hex : lc.soft, {
+        role: i === 2 ? "accent" : "body",
+        edges: true,
+        edgeColor: lc.hex
+      });
+      cyl.position.y = -0.12 + i * 0.24;
+      g.add(cyl);
+      discs.push(cyl);
+
+      const band = makePart(new THREE.TorusGeometry(0.425, 0.014, 8, 32), lc.hex, {
+        role: "glow",
+        emissive: lc.hex,
+        emissiveIntensity: 0.45
+      });
+      band.rotation.x = Math.PI / 2;
+      band.position.y = cyl.position.y + 0.075;
+      g.add(band);
+    }
+    anims.push((t) => { discs[2].position.y = 0.36 + Math.sin(t * 1.7) * 0.015; });
+  } else if (id === "redis") {
+    // 3 thin rotated diamond in-memory cache wafers floating cleanly
+    makePedestal(0.6, -0.26, lc.soft);
+    const wafers = [];
+    for (let i = 0; i < 3; i += 1) {
+      const w = makePart(new RoundedBoxGeometry(0.56, 0.08, 0.56, 2, 0.025), i === 1 ? lc.hex : lc.soft, {
+        role: i === 1 ? "accent" : "body",
+        edges: true,
+        edgeColor: lc.hex
+      });
+      w.rotation.y = Math.PI / 4;
+      w.position.y = -0.06 + i * 0.2;
+      g.add(w);
+      wafers.push(w);
+    }
+    anims.push((t) => {
+      wafers.forEach((w, i) => {
+        w.position.y = -0.06 + i * 0.2 + Math.sin(t * 2.2 + i * 0.7) * 0.02;
+      });
+    });
+  } else if (id === "external") {
+    // Sculpted 3-lobe cloud + small antenna mast representing external APIs
+    makePedestal(0.64, -0.26, lc.soft);
+    const cloudBase = makePart(new RoundedBoxGeometry(0.76, 0.22, 0.42, 3, 0.1), lc.soft, { role: "body" });
+    cloudBase.position.set(0, -0.06, 0);
+    const puffL = makePart(new THREE.SphereGeometry(0.22, 16, 16), lc.soft, { role: "body" });
+    puffL.position.set(-0.22, 0.08, 0);
+    const puffC = makePart(new THREE.SphereGeometry(0.28, 16, 16), lc.hex, { role: "accent" });
+    puffC.position.set(0.02, 0.16, 0);
+    const puffR = makePart(new THREE.SphereGeometry(0.19, 16, 16), lc.soft, { role: "body" });
+    puffR.position.set(0.26, 0.05, 0);
+    const beacon = makePart(new THREE.SphereGeometry(0.075, 12, 12), lc.hex, { role: "glow", emissive: lc.hex, emissiveIntensity: 0.75 });
+    beacon.position.set(0.02, 0.5, 0);
+    const stem = makePart(new THREE.CylinderGeometry(0.015, 0.015, 0.2, 8), lc.hex, { role: "accent" });
+    stem.position.set(0.02, 0.39, 0);
+    g.add(cloudBase, puffL, puffC, puffR, stem, beacon);
+    anims.push((t) => { beacon.scale.setScalar(1 + Math.sin(t * 3.0) * 0.18); });
+  } else if (id === "legacy") {
+    // Pipeline Stage 1: Heavy stepped monolith tower with vertical fins
+    const base = makePart(new RoundedBoxGeometry(1.18, 0.28, 0.96, 2, 0.03), lc.soft, { role: "body", edges: true, edgeColor: lc.hex });
+    base.position.y = -0.34;
+    const mid = makePart(new RoundedBoxGeometry(0.96, 0.62, 0.78, 2, 0.03), lc.hex, { role: "accent", edges: true });
+    mid.position.y = 0.12;
+    const cap = makePart(new RoundedBoxGeometry(0.72, 0.24, 0.58, 2, 0.03), lc.soft, { role: "body", edges: true, edgeColor: lc.hex });
+    cap.position.y = 0.56;
+    g.add(base, mid, cap);
+    [-0.3, 0, 0.3].forEach((x) => {
+      const fin = makePart(new THREE.BoxGeometry(0.07, 0.58, 0.84), lc.soft, { role: "body" });
+      fin.position.set(x, 0.12, 0);
+      g.add(fin);
+    });
+  } else if (id === "guardrails") {
+    // Pipeline Stage 2: Crisp translucent security frame with glowing shield octagon
+    const left = makePart(new RoundedBoxGeometry(0.14, 1.05, 0.28, 2, 0.03), lc.soft, { role: "body", edges: true, edgeColor: lc.hex });
+    left.position.set(-0.46, 0.06, 0);
+    const right = left.clone();
+    right.position.x = 0.46;
+    const top = makePart(new RoundedBoxGeometry(1.06, 0.14, 0.28, 2, 0.03), lc.soft, { role: "body", edges: true, edgeColor: lc.hex });
+    top.position.set(0, 0.6, 0);
+    const shield = makePart(new THREE.CylinderGeometry(0.32, 0.22, 0.12, 6), lc.hex, {
+      role: "accent",
+      emissive: lc.hex,
+      emissiveIntensity: 0.32,
+      edges: true
+    });
+    shield.rotation.x = Math.PI / 2;
+    shield.position.set(0, 0.1, 0);
+    const glass = makePart(new THREE.BoxGeometry(0.78, 0.92, 0.04), lc.hex, {
+      role: "glow",
+      transparent: true,
+      opacity: 0.14
+    });
+    glass.position.set(0, 0.08, 0);
+    g.add(left, right, top, glass, shield);
+    anims.push((t) => { shield.position.y = 0.1 + Math.sin(t * 2.0) * 0.05; });
+  } else if (id === "agents") {
+    // Pipeline Stage 3: Floating crystal AI core with 4 orbiting engineering pods
+    const core = makePart(new THREE.IcosahedronGeometry(0.36, 0), lc.hex, {
+      role: "accent",
+      emissive: lc.hex,
+      emissiveIntensity: 0.38,
+      flatShading: true,
+      edges: true
+    });
+    core.position.y = 0.18;
+    const halo = makePart(new THREE.TorusGeometry(0.68, 0.018, 10, 48), lc.hex, {
+      role: "glow",
+      emissive: lc.hex,
+      emissiveIntensity: 0.55
+    });
+    halo.rotation.x = Math.PI / 2 - 0.32;
+    halo.position.y = 0.18;
+    const podPivot = new THREE.Group();
+    podPivot.position.y = 0.18;
+    for (let i = 0; i < 4; i += 1) {
+      const a = (i / 4) * Math.PI * 2;
+      const pod = makePart(new RoundedBoxGeometry(0.18, 0.18, 0.18, 2, 0.04), lc.soft, { role: "body", edges: true, edgeColor: lc.hex });
+      pod.position.set(Math.cos(a) * 0.68, Math.sin(a) * 0.2, Math.sin(a) * 0.68);
+      podPivot.add(pod);
+    }
+    g.add(core, halo, podPivot);
+    anims.push((t) => {
+      core.rotation.y = t * 0.7;
+      core.rotation.x = t * 0.35;
+      podPivot.rotation.y = -t * 0.9;
+    });
+  } else if (id === "specs") {
+    // Pipeline Stage 4: Fanned BRD/DDD/TSD blueprint sheets + BPMN diamond
+    const sheets = [];
+    for (let i = 0; i < 3; i += 1) {
+      const sheet = makePart(new RoundedBoxGeometry(0.68, 0.86, 0.06, 2, 0.015), i === 1 ? lc.hex : lc.soft, {
+        role: i === 1 ? "accent" : "body",
+        edges: true,
+        edgeColor: lc.hex
+      });
+      sheet.position.set(-0.2 + i * 0.18, 0.08 + i * 0.03, -0.14 + i * 0.14);
+      sheet.rotation.y = -0.22 + i * 0.18;
+      g.add(sheet);
+      sheets.push(sheet);
+    }
+    const diamond = makePart(new RoundedBoxGeometry(0.24, 0.24, 0.16, 2, 0.02), lc.hex, {
+      role: "glow",
+      emissive: lc.hex,
+      emissiveIntensity: 0.45
+    });
+    diamond.rotation.z = Math.PI / 4;
+    diamond.position.set(0.46, 0.02, 0.24);
+    g.add(diamond);
+    anims.push((t) => { diamond.position.y = 0.02 + Math.sin(t * 2.2) * 0.03; });
+  } else if (id === "target") {
+    // Pipeline Stage 5: Clean modern 3-service hexagonal cluster + React ellipse ring
+    const pts = [[-0.36, -0.14, 0.2], [0.36, -0.14, 0.2], [0, 0.22, -0.16]];
+    pts.forEach((p, idx) => {
+      const svc = makePart(new THREE.CylinderGeometry(0.24, 0.26, 0.42, 6), idx === 2 ? lc.hex : lc.soft, {
+        role: idx === 2 ? "accent" : "body",
+        edges: true,
+        edgeColor: lc.hex
+      });
+      svc.position.set(...p);
+      g.add(svc);
+    });
+    const rRing = makePart(new THREE.TorusGeometry(0.68, 0.018, 10, 48), lc.hex, {
+      role: "glow",
+      emissive: lc.hex,
+      emissiveIntensity: 0.5
+    });
+    rRing.rotation.set(1.18, 0.35, 0);
+    rRing.position.y = 0.12;
+    g.add(rRing);
+    anims.push((t) => { rRing.rotation.z = t * 0.6; });
+  }
+
+  // Tag all child meshes for direct raycast selection
+  g.traverse((obj) => {
+    if (obj.isMesh) obj.userData.nodeId = id;
+  });
+
+  return { group: g, anims };
+}
+
 function initArchitectureScene() {
   const canvas = document.getElementById("arch-3d-canvas");
   const stage = document.getElementById("arch-3d-stage");
   const labelsEl = document.getElementById("arch-3d-labels");
   const fallbackEl = document.getElementById("arch-3d-fallback");
+  const legendEl = document.getElementById("arch-3d-legend");
   if (!canvas || !stage || !labelsEl) return;
 
   if (!hasWebGL()) {
@@ -684,7 +1084,7 @@ function initArchitectureScene() {
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.06;
+  renderer.toneMappingExposure = 1.08;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.1, 100);
@@ -694,22 +1094,24 @@ function initArchitectureScene() {
   controls.dampingFactor = 0.065;
   controls.enableZoom = false;
   controls.enablePan = false;
-  controls.minPolarAngle = 0.52;
-  controls.maxPolarAngle = Math.PI * 0.48;
+  controls.minPolarAngle = 0.56;
+  controls.maxPolarAngle = Math.PI * 0.47;
   controls.autoRotate = !REDUCED_MOTION;
-  controls.autoRotateSpeed = 0.45;
+  controls.autoRotateSpeed = 0.24;
 
-  let palette = getPalette(isDarkMode());
+  let dark = isDarkMode();
+  let palette = getPalette(dark);
+  let layerColors = getLayerColors(dark);
 
   const ambient = new THREE.AmbientLight(0xffffff, palette.ambientIntensity);
-  const hemi = new THREE.HemisphereLight(palette.hemiSky, palette.hemiGround, 0.72);
+  const hemi = new THREE.HemisphereLight(palette.hemiSky, palette.hemiGround, 0.85);
   const keyLight = new THREE.DirectionalLight(0xffffff, palette.keyIntensity);
-  keyLight.position.set(7, 10, 8);
+  keyLight.position.set(8, 12, 9);
   const rimLight = new THREE.DirectionalLight(palette.accentBright, palette.rimIntensity);
-  rimLight.position.set(-7, 2, -6);
+  rimLight.position.set(-8, 3, -7);
   scene.add(ambient, hemi, keyLight, rimLight);
 
-  // Soft studio contact shadow underneath architecture stack
+  // Soft studio contact shadow underneath diorama
   const shadowTex = makeContactShadowTexture();
   const shadowMat = new THREE.MeshBasicMaterial({
     map: shadowTex,
@@ -717,15 +1119,15 @@ function initArchitectureScene() {
     opacity: palette.shadowOpacity,
     depthWrite: false
   });
-  const shadowPlane = new THREE.Mesh(new THREE.CircleGeometry(4.8, 48), shadowMat);
+  const shadowPlane = new THREE.Mesh(new THREE.CircleGeometry(5.6, 48), shadowMat);
   shadowPlane.rotation.x = -Math.PI / 2;
-  shadowPlane.position.y = -2.65;
+  shadowPlane.position.y = -3.3;
   scene.add(shadowPlane);
 
   const modelGroup = new THREE.Group();
   scene.add(modelGroup);
 
-  // Inspector UI elements
+  // Inspector UI
   const tierEl = document.getElementById("arch-inspector-tier");
   const titleEl = document.getElementById("arch-inspector-title");
   const descEl = document.getElementById("arch-inspector-desc");
@@ -738,28 +1140,25 @@ function initArchitectureScene() {
   let selectedId = "core-services";
   let hoveredId = null;
 
-  let nodeRecords = []; // { data, mesh, edgeLine, mat, basePos, pinEl, lift }
-  let slabMaterials = [];
-  let slabEdgeMaterials = [];
-  let tubeMaterials = [];
-  let packetItems = []; // { mesh, curve, t, speed, mat, sprite }
+  let nodeRecords = []; // { data, group, anims, basePos, pinEl, lift, labelSpan }
+  let packetItems = [];
   let glowSpriteTex = makeGlowSpriteTexture(palette.packet);
 
-  // Camera transition target
-  const camTargetPos = new THREE.Vector3(5.6, 2.7, 7.6);
-  const camTargetLook = new THREE.Vector3(0, -0.05, 0);
+  const camTargetPos = new THREE.Vector3(4.9, 2.95, 10.6);
+  const camTargetLook = new THREE.Vector3(0, 0.05, 0);
   let camLerping = false;
 
   function setCameraGoal(view, immediate) {
+    const mobile = stage.clientWidth < 600;
     if (view === "pipeline") {
-      camTargetPos.set(0.6, 2.55, 8.85);
-      camTargetLook.set(0, 0.1, 0);
-      shadowPlane.position.y = -1.25;
-      shadowPlane.scale.set(1.3, 1.3, 1);
+      camTargetPos.set(0.35, mobile ? 3.2 : 2.95, mobile ? 16.8 : 11.2);
+      camTargetLook.set(0, 0.12, 0);
+      shadowPlane.position.y = -1.15;
+      shadowPlane.scale.set(1.25, 1.25, 1);
     } else {
-      camTargetPos.set(5.45, 2.55, 7.45);
-      camTargetLook.set(0, -0.05, 0);
-      shadowPlane.position.y = -2.65;
+      camTargetPos.set(mobile ? 3.0 : 5.4, mobile ? 3.15 : 3.2, mobile ? 14.4 : 11.4);
+      camTargetLook.set(0, -0.04, 0);
+      shadowPlane.position.y = -3.28;
       shadowPlane.scale.set(1, 1, 1);
     }
     if (immediate) {
@@ -774,7 +1173,12 @@ function initArchitectureScene() {
 
   function updateInspector(data) {
     if (!data) return;
-    if (tierEl) tierEl.textContent = data.tier;
+    const lc = layerColors[data.layer] || layerColors.core;
+    if (tierEl) {
+      tierEl.textContent = data.tier;
+      tierEl.style.color = lc.css;
+      tierEl.style.background = `color-mix(in srgb, ${lc.css} 16%, transparent)`;
+    }
     if (titleEl) titleEl.textContent = data.title;
     if (descEl) descEl.textContent = data.desc;
   }
@@ -782,37 +1186,53 @@ function initArchitectureScene() {
   function clearGroup(group) {
     while (group.children.length > 0) {
       const child = group.children[0];
-      if (child.geometry) child.geometry.dispose();
-      if (child.material) {
-        if (Array.isArray(child.material)) child.material.forEach((m) => m.dispose());
-        else child.material.dispose();
-      }
+      child.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
+          else obj.material.dispose();
+        }
+      });
       group.remove(child);
     }
   }
 
-  function applyNodeMaterialState(rec) {
+  function applyHighlightState(rec) {
     const isSel = rec.data.id === selectedId;
     const isHov = rec.data.id === hoveredId;
-    if (isSel) {
-      rec.mat.color.setHex(palette.nodeHighlight);
-      rec.mat.emissive.setHex(palette.accent);
-      rec.mat.emissiveIntensity = 0.28;
-      rec.edgeMat.color.setHex(palette.accentBright);
-      rec.edgeMat.opacity = 0.9;
-    } else if (isHov) {
-      rec.mat.color.setHex(rec.data.accent ? palette.nodeAccent : palette.nodeBody);
-      rec.mat.emissive.setHex(palette.accent);
-      rec.mat.emissiveIntensity = 0.16;
-      rec.edgeMat.color.setHex(palette.accent);
-      rec.edgeMat.opacity = 0.72;
-    } else {
-      rec.mat.color.setHex(rec.data.accent ? palette.nodeAccent : palette.nodeBody);
-      rec.mat.emissive.setHex(rec.data.accent ? palette.accent : 0x000000);
-      rec.mat.emissiveIntensity = rec.data.accent ? 0.08 : 0;
-      rec.edgeMat.color.setHex(palette.wire);
-      rec.edgeMat.opacity = 0.42;
-    }
+    const lc = layerColors[rec.data.layer] || layerColors.core;
+
+    rec.group.traverse((obj) => {
+      if (!obj.isMesh || !obj.material) return;
+      const role = obj.userData.role;
+      if (isSel) {
+        if (role === "body") {
+          obj.material.emissive.setHex(lc.hex);
+          obj.material.emissiveIntensity = 0.22;
+        } else if (role === "accent") {
+          obj.material.emissive.setHex(lc.hex);
+          obj.material.emissiveIntensity = 0.45;
+        }
+      } else if (isHov) {
+        if (role === "accent") {
+          obj.material.emissive.setHex(lc.hex);
+          obj.material.emissiveIntensity = 0.28;
+        } else if (role === "body") {
+          obj.material.emissive.setHex(lc.hex);
+          obj.material.emissiveIntensity = 0.1;
+        }
+      } else {
+        if (role === "body") {
+          obj.material.emissive.setHex(0x000000);
+          obj.material.emissiveIntensity = 0;
+        } else if (role === "accent") {
+          obj.material.emissive.setHex(lc.hex);
+          obj.material.emissiveIntensity = dark ? 0.12 : 0.04;
+        }
+      }
+    });
+
+    rec.pinEl.style.setProperty("--pin-color", lc.css);
     rec.pinEl.classList.toggle("is-selected", isSel);
   }
 
@@ -820,134 +1240,137 @@ function initArchitectureScene() {
     selectedId = id;
     let found = null;
     nodeRecords.forEach((rec) => {
-      applyNodeMaterialState(rec);
+      applyHighlightState(rec);
       if (rec.data.id === id) found = rec.data;
     });
     if (found) updateInspector(found);
     renderOnce();
   }
 
+  function updatePinTexts() {
+    const narrow = stage.clientWidth < 600;
+    nodeRecords.forEach((rec) => {
+      rec.labelSpan.textContent = narrow ? rec.data.shortLabel : rec.data.label;
+    });
+  }
+
   function buildScene(view) {
     clearGroup(modelGroup);
     labelsEl.innerHTML = "";
     nodeRecords = [];
-    slabMaterials = [];
-    slabEdgeMaterials = [];
-    tubeMaterials = [];
     packetItems = [];
+
+    if (legendEl) legendEl.hidden = view !== "runtime";
 
     const nodes = view === "pipeline" ? ARCH_NODES_PIPELINE : ARCH_NODES_RUNTIME;
     const edges = view === "pipeline" ? ARCH_EDGES_PIPELINE : ARCH_EDGES_RUNTIME;
     const nodeMap = new Map();
 
-    // Build floating horizontal architectural strata for Runtime Topology
+    // Perfectly symmetrical floating architectural shelves
     if (view === "runtime") {
-      const tierY = [2.08, 0.72, -0.62, -1.96];
-      tierY.forEach((y, idx) => {
-        const w = idx === 0 ? 5.25 : idx === 1 ? 6.85 : 6.2;
-        const d = idx === 0 ? 1.85 : 2.15;
-        const slabGeo = new RoundedBoxGeometry(w, 0.08, d, 2, 0.03);
+      const tiers = [
+        { y: 2.52, w: 5.4, d: 1.85, layer: "edge" },
+        { y: 0.85, w: 7.75, d: 2.05, layer: "core" },
+        { y: -0.85, w: 7.75, d: 2.05, layer: "workflow" },
+        { y: -2.52, w: 7.75, d: 2.05, layer: "data" }
+      ];
+      tiers.forEach((t) => {
+        const lc = layerColors[t.layer];
+        const sGeo = new RoundedBoxGeometry(t.w, 0.09, t.d, 2, 0.035);
         const sMat = new THREE.MeshStandardMaterial({
-          color: idx === 1 ? palette.slabAccent : palette.slabBase,
-          metalness: 0.12,
-          roughness: 0.55,
+          color: layerColors.slabBase,
+          metalness: 0.14,
+          roughness: 0.56,
           transparent: true,
-          opacity: isDarkMode() ? 0.62 : 0.72
+          opacity: dark ? 0.64 : 0.72
         });
-        slabMaterials.push(sMat);
-        const slab = new THREE.Mesh(slabGeo, sMat);
-        slab.position.set(0, y - 0.25, 0.05);
+        const slab = new THREE.Mesh(sGeo, sMat);
+        slab.position.set(0, t.y - 0.34, 0);
         modelGroup.add(slab);
 
-        const eGeo = new THREE.EdgesGeometry(slabGeo);
-        const eMat = new THREE.LineBasicMaterial({
-          color: idx === 1 ? palette.accent : palette.wire,
-          transparent: true,
-          opacity: 0.32
-        });
-        slabEdgeMaterials.push(eMat);
-        const eLine = new THREE.LineSegments(eGeo, eMat);
+        const eLine = new THREE.LineSegments(
+          new THREE.EdgesGeometry(sGeo),
+          new THREE.LineBasicMaterial({ color: lc.hex, transparent: true, opacity: dark ? 0.42 : 0.36 })
+        );
         eLine.position.copy(slab.position);
         modelGroup.add(eLine);
       });
     } else {
-      // Sleek floating spine rail under the AI modernization pipeline
-      const spineGeo = new RoundedBoxGeometry(9.6, 0.09, 2.15, 2, 0.03);
-      const sMat = new THREE.MeshStandardMaterial({
-        color: palette.slabBase,
-        metalness: 0.15,
-        roughness: 0.52,
-        transparent: true,
-        opacity: isDarkMode() ? 0.58 : 0.68
-      });
-      slabMaterials.push(sMat);
-      const spine = new THREE.Mesh(spineGeo, sMat);
-      spine.position.set(0, -0.82, 0.05);
-      modelGroup.add(spine);
-
-      const eMat = new THREE.LineBasicMaterial({ color: palette.accent, transparent: true, opacity: 0.26 });
-      slabEdgeMaterials.push(eMat);
-      const eLine = new THREE.LineSegments(new THREE.EdgesGeometry(spineGeo), eMat);
-      eLine.position.copy(spine.position);
+      const railGeo = new RoundedBoxGeometry(10.8, 0.1, 2.1, 2, 0.035);
+      const rail = new THREE.Mesh(
+        railGeo,
+        new THREE.MeshStandardMaterial({
+          color: layerColors.slabBase,
+          metalness: 0.14,
+          roughness: 0.55,
+          transparent: true,
+          opacity: dark ? 0.62 : 0.7
+        })
+      );
+      rail.position.set(0, -0.58, 0);
+      modelGroup.add(rail);
+      const eLine = new THREE.LineSegments(
+        new THREE.EdgesGeometry(railGeo),
+        new THREE.LineBasicMaterial({ color: layerColors.core.hex, transparent: true, opacity: 0.32 })
+      );
+      eLine.position.copy(rail.position);
       modelGroup.add(eLine);
     }
 
-    // Build beveled interactive node blocks
+    // Build unique sculpted node models
     nodes.forEach((n) => {
-      const geo = new RoundedBoxGeometry(n.size[0], n.size[1], n.size[2], 3, 0.065);
-      const mat = new THREE.MeshStandardMaterial({
-        color: n.accent ? palette.nodeAccent : palette.nodeBody,
-        metalness: 0.18,
-        roughness: 0.32
-      });
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(n.pos[0], n.pos[1], n.pos[2]);
-      mesh.userData.nodeId = n.id;
-      modelGroup.add(mesh);
+      const lc = layerColors[n.layer] || layerColors.core;
+      const { group, anims } = buildServiceSculpture(n.id, lc);
+      group.position.set(n.pos[0], n.pos[1], n.pos[2]);
+      modelGroup.add(group);
 
-      const edgeMat = new THREE.LineBasicMaterial({ color: palette.wire, transparent: true, opacity: 0.42 });
-      const edgeLine = new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeMat);
-      mesh.add(edgeLine);
-
-      // Accessible crisp HTML projected pin
+      // Accessible crisp HTML projected pin with color-coded tier dot
       const pinEl = document.createElement("button");
       pinEl.type = "button";
       pinEl.className = "arch-3d-pin";
-      pinEl.textContent = n.label;
+      pinEl.style.setProperty("--pin-color", lc.css);
       pinEl.setAttribute("aria-label", `${n.title}: ${n.desc}`);
+
+      const dot = document.createElement("span");
+      dot.className = "arch-3d-pin-dot";
+      dot.setAttribute("aria-hidden", "true");
+      const labelSpan = document.createElement("span");
+      pinEl.append(dot, labelSpan);
+
       pinEl.addEventListener("click", (ev) => {
         ev.stopPropagation();
         selectNode(n.id);
       });
       pinEl.addEventListener("pointerenter", () => {
         hoveredId = n.id;
-        applyNodeMaterialState(rec);
+        applyHighlightState(rec);
         renderOnce();
       });
       pinEl.addEventListener("pointerleave", () => {
         if (hoveredId === n.id) hoveredId = null;
-        applyNodeMaterialState(rec);
+        applyHighlightState(rec);
         renderOnce();
       });
       labelsEl.appendChild(pinEl);
 
       const rec = {
         data: n,
-        mesh,
-        edgeLine,
-        edgeMat,
-        mat,
+        group,
+        anims,
         basePos: new THREE.Vector3(n.pos[0], n.pos[1], n.pos[2]),
         pinEl,
+        labelSpan,
         lift: 0
       };
       nodeRecords.push(rec);
       nodeMap.set(n.id, rec);
-      applyNodeMaterialState(rec);
+      applyHighlightState(rec);
     });
 
-    // Curved connections & flowing data packets
-    const packetGeo = new THREE.SphereGeometry(view === "pipeline" ? 0.08 : 0.055, 14, 14);
+    updatePinTexts();
+
+    // Smooth curved connections & glowing data packets
+    const packetGeo = new THREE.SphereGeometry(view === "pipeline" ? 0.085 : 0.058, 12, 12);
     edges.forEach(([fromId, toId], idx) => {
       const a = nodeMap.get(fromId);
       const b = nodeMap.get(toId);
@@ -956,69 +1379,70 @@ function initArchitectureScene() {
       const start = a.basePos.clone();
       const end = b.basePos.clone();
       const mid = start.clone().lerp(end, 0.5);
+      const lc = layerColors[a.data.layer] || layerColors.core;
 
       if (view === "pipeline") {
-        mid.y += 0.55;
+        start.x += 0.65;
+        end.x -= 0.65;
+        mid.y += 0.36;
         mid.z += 0.25;
       } else {
         const dy = Math.abs(start.y - end.y);
         if (dy < 0.1) {
-          mid.z += 0.52;
-          mid.y += 0.12;
+          mid.z += 0.6;
+          mid.y += 0.18;
         } else {
-          mid.z += 0.35 * (idx % 2 === 0 ? 1 : -1);
+          mid.z += idx % 2 === 0 ? 0.38 : -0.34;
         }
       }
 
       const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
-      const tubeGeo = new THREE.TubeGeometry(curve, 28, view === "pipeline" ? 0.022 : 0.014, 8, false);
-      const tMat = new THREE.MeshStandardMaterial({
-        color: palette.tube,
-        metalness: 0.3,
-        roughness: 0.4,
-        transparent: true,
-        opacity: view === "pipeline" ? 0.65 : 0.45
-      });
-      tubeMaterials.push(tMat);
-      modelGroup.add(new THREE.Mesh(tubeGeo, tMat));
+      const tube = new THREE.Mesh(
+        new THREE.TubeGeometry(curve, 26, view === "pipeline" ? 0.024 : 0.015, 8, false),
+        new THREE.MeshStandardMaterial({
+          color: lc.hex,
+          metalness: 0.3,
+          roughness: 0.4,
+          transparent: true,
+          opacity: dark ? 0.5 : 0.4
+        })
+      );
+      modelGroup.add(tube);
 
-      const useAlt = idx % 4 === 1;
-      const pMat = new THREE.MeshBasicMaterial({ color: useAlt ? palette.packetAlt : palette.packet });
+      const pMat = new THREE.MeshBasicMaterial({ color: lc.hex });
       const pMesh = new THREE.Mesh(packetGeo, pMat);
       modelGroup.add(pMesh);
 
       const sMat = new THREE.SpriteMaterial({
         map: glowSpriteTex,
-        color: useAlt ? palette.packetAlt : palette.packet,
+        color: lc.hex,
         transparent: true,
-        opacity: 0.72,
-        blending: THREE.AdditiveBlending,
+        opacity: dark ? 0.8 : 0.58,
+        blending: dark ? THREE.AdditiveBlending : THREE.NormalBlending,
         depthWrite: false
       });
       const sprite = new THREE.Sprite(sMat);
-      sprite.scale.setScalar(view === "pipeline" ? 0.45 : 0.32);
+      sprite.scale.setScalar(view === "pipeline" ? 0.46 : 0.3);
       pMesh.add(sprite);
 
       packetItems.push({
         mesh: pMesh,
         curve,
-        t: (idx * 0.19) % 1,
-        speed: view === "pipeline" ? 0.38 : 0.24 + (idx % 3) * 0.07,
-        mat: pMat,
-        sMat,
-        useAlt
+        t: (idx * 0.17) % 1,
+        speed: view === "pipeline" ? 0.4 : 0.25 + (idx % 3) * 0.07
       });
     });
 
-    // Ensure selected node belongs to current view
     if (!nodeMap.has(selectedId)) {
       selectedId = view === "pipeline" ? "agents" : "core-services";
     }
     selectNode(selectedId);
   }
 
-  function applyTheme(dark) {
+  function applyTheme(nextDark) {
+    dark = nextDark;
     palette = getPalette(dark);
+    layerColors = getLayerColors(dark);
     ambient.intensity = palette.ambientIntensity;
     hemi.color.setHex(palette.hemiSky);
     hemi.groundColor.setHex(palette.hemiGround);
@@ -1030,29 +1454,14 @@ function initArchitectureScene() {
     if (glowSpriteTex) glowSpriteTex.dispose();
     glowSpriteTex = makeGlowSpriteTexture(palette.packet);
 
-    slabMaterials.forEach((m, i) => {
-      m.color.setHex(i === 1 && currentView === "runtime" ? palette.slabAccent : palette.slabBase);
-      m.opacity = dark ? 0.62 : 0.72;
-    });
-    slabEdgeMaterials.forEach((m, i) => {
-      m.color.setHex(i === 1 && currentView === "runtime" ? palette.accent : palette.wire);
-    });
-    tubeMaterials.forEach((m) => m.color.setHex(palette.tube));
-    packetItems.forEach((p) => {
-      const col = p.useAlt ? palette.packetAlt : palette.packet;
-      p.mat.color.setHex(col);
-      p.sMat.color.setHex(col);
-      p.sMat.map = glowSpriteTex;
-      p.sMat.needsUpdate = true;
-    });
-    nodeRecords.forEach(applyNodeMaterialState);
+    buildScene(currentView);
     renderOnce();
   }
   window.addEventListener("themechange", (e) => {
     applyTheme(e.detail && e.detail.theme === "dark");
   });
 
-  // Raycasting for direct hover & click on 3D blocks
+  // Direct raycast hover & click on any sculpted part
   const raycaster = new THREE.Raycaster();
   const pointerNdc = new THREE.Vector2();
   let pointerDownPos = { x: 0, y: 0 };
@@ -1063,10 +1472,13 @@ function initArchitectureScene() {
     pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointerNdc, camera);
     const hits = raycaster.intersectObjects(
-      nodeRecords.map((r) => r.mesh),
-      false
+      nodeRecords.map((r) => r.group),
+      true
     );
-    return hits.length > 0 ? hits[0].object.userData.nodeId : null;
+    for (let i = 0; i < hits.length; i += 1) {
+      if (hits[i].object.userData.nodeId) return hits[i].object.userData.nodeId;
+    }
+    return null;
   }
 
   canvas.addEventListener("pointerdown", (e) => {
@@ -1079,7 +1491,7 @@ function initArchitectureScene() {
     if (hit !== hoveredId) {
       hoveredId = hit;
       canvas.style.cursor = hit ? "pointer" : "grab";
-      nodeRecords.forEach(applyNodeMaterialState);
+      nodeRecords.forEach(applyHighlightState);
       renderOnce();
     }
   });
@@ -1088,7 +1500,7 @@ function initArchitectureScene() {
     if (hoveredId !== null) {
       hoveredId = null;
       canvas.style.cursor = "grab";
-      nodeRecords.forEach(applyNodeMaterialState);
+      nodeRecords.forEach(applyHighlightState);
       renderOnce();
     }
   });
@@ -1101,17 +1513,17 @@ function initArchitectureScene() {
     }
   });
 
-  // Project 3D positions to crisp HTML overlay pins
+  // Project each node's exact top anchor to a crisp HTML pin pill
   const projVec = new THREE.Vector3();
   function updateLabels() {
     const w = stage.clientWidth;
     const h = stage.clientHeight;
     if (!w || !h) return;
     nodeRecords.forEach((rec) => {
-      projVec.copy(rec.mesh.position);
-      projVec.y += rec.data.size[1] * 0.5 + 0.16;
+      projVec.copy(rec.group.position);
+      projVec.y += rec.data.pinY;
       projVec.project(camera);
-      const visible = projVec.z < 1 && projVec.x > -1.05 && projVec.x < 1.05 && projVec.y > -1.05 && projVec.y < 1.05;
+      const visible = projVec.z < 1 && projVec.x > -1.04 && projVec.x < 1.04 && projVec.y > -1.04 && projVec.y < 1.04;
       if (!visible) {
         rec.pinEl.style.opacity = "0";
         return;
@@ -1119,11 +1531,11 @@ function initArchitectureScene() {
       const x = (projVec.x * 0.5 + 0.5) * w;
       const y = (-projVec.y * 0.5 + 0.5) * h;
       rec.pinEl.style.opacity = "1";
-      rec.pinEl.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
+      rec.pinEl.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
     });
   }
 
-  // Controls wired up
+  // Controls
   viewBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       const v = btn.getAttribute("data-arch-view");
@@ -1159,29 +1571,27 @@ function initArchitectureScene() {
     });
   }
 
-  // Responsive sizing
   function resize() {
     const w = stage.clientWidth;
     const h = stage.clientHeight;
     if (!w || !h) return;
     camera.aspect = w / h;
-    // Slightly pull camera back on narrower mobile screens so full stack fits cleanly
-    if (w < 640 && currentView === "runtime") {
-      camera.fov = 48;
-    } else if (w < 640 && currentView === "pipeline") {
-      camera.fov = 58;
+    if (w < 600 && currentView === "runtime") {
+      camera.fov = 50;
+    } else if (w < 600 && currentView === "pipeline") {
+      camera.fov = 62;
     } else {
       camera.fov = 34;
     }
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
+    updatePinTexts();
     renderOnce();
   }
 
   const ro = new ResizeObserver(resize);
   ro.observe(stage);
 
-  // Render loop with IntersectionObserver pause
   const clock = new THREE.Clock();
   let elapsed = 0;
   let rafId = null;
@@ -1200,12 +1610,13 @@ function initArchitectureScene() {
       });
     }
 
-    // Smooth hover/selection lift on 3D blocks
     nodeRecords.forEach((rec) => {
-      const targetLift = rec.data.id === selectedId ? 0.12 : rec.data.id === hoveredId ? 0.08 : 0;
+      const targetLift = rec.data.id === selectedId ? 0.1 : rec.data.id === hoveredId ? 0.06 : 0;
       rec.lift += (targetLift - rec.lift) * Math.min(dt * 10, 1);
-      const bob = isPlaying ? Math.sin(elapsed * 1.1 + rec.basePos.x * 0.7) * 0.018 : 0;
-      rec.mesh.position.y = rec.basePos.y + rec.lift + bob;
+      rec.group.position.y = rec.basePos.y + rec.lift;
+      if (isPlaying) {
+        rec.anims.forEach((fn) => fn(elapsed));
+      }
     });
 
     if (camLerping) {
@@ -1242,7 +1653,6 @@ function initArchitectureScene() {
     }
   }
 
-  // Initial setup
   setCameraGoal("runtime", true);
   buildScene("runtime");
   resize();
